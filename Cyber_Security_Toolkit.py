@@ -4,11 +4,12 @@ import secrets
 import string
 from urllib.parse import urlparse
 
+import requests
 import streamlit as st
 
 if "page" not in st.session_state:
     st.session_state.page = "🏠 Home"
-st.set_page_config(page_title="Cyber Security Toolkit v1.2", page_icon="🔐")
+st.set_page_config(page_title="Cyber Security Toolkit v1.3", page_icon="🔐")
 TOOLS = {
     "🔑 Password Strength Checker": "Analyse password strength.",
     "🔐 Password Generator": "Generate secure passwords.",
@@ -16,6 +17,7 @@ TOOLS = {
     "📂 Log Analyzer": "Analyse login logs.",
     "🌐 URL Checker": "Inspect URLs for suspicious indicators.",
     "📧 Phishing Detector": "Analyse messages for phishing risks.",
+    "🚨 KEV Catalog": "View known exploited vulnerabilities.",
 }
 
 
@@ -35,7 +37,7 @@ def display_home():
     with col1, st.container(border=True):
         st.metric("Security Tools", len(TOOLS))
     with col2, st.container(border=True):
-        st.metric("Version", "1.2")
+        st.metric("Version", "1.3")
     with col3, st.container(border=True):
         st.metric("Status", "Online")
     st.divider()
@@ -52,7 +54,7 @@ def display_home():
                 st.rerun()
     st.divider()
     st.success("✅ Toolkit ready for use")
-    st.caption("Cyber Security Toolkit v1.2 | Built with Python and Streamlit")
+    st.caption("Cyber Security Toolkit v1.3 | Built with Python and Streamlit")
 
 
 def display_password():
@@ -144,13 +146,13 @@ def display_hash():
         md5_hash = hashlib.md5(file_bytes).hexdigest()
         sha1_hash = hashlib.sha1(file_bytes).hexdigest()
         sha256_hash = hashlib.sha256(file_bytes).hexdigest()
-    with st.container(border=True):
-        st.write("### MD5")
-        st.code(md5_hash)
-        st.write("### SHA1")
-        st.code(sha1_hash)
-        st.write("### SHA256")
-        st.code(sha256_hash)
+        with st.container(border=True):
+            st.write("### MD5")
+            st.code(md5_hash)
+            st.write("### SHA1")
+            st.code(sha1_hash)
+            st.write("### SHA256")
+            st.code(sha256_hash)
 
 
 def display_log():
@@ -185,8 +187,7 @@ def display_log():
                 ip_counts[ip] += 1
             else:
                 ip_counts[ip] = 1
-        if ip_counts:
-            most_active_ip = max(ip_counts, key=ip_counts.get)
+        most_active_ip = max(ip_counts, key=ip_counts.get) if ip_counts else "N/A"
         with col3:
             st.metric("Most Active IP", most_active_ip)
 
@@ -288,6 +289,99 @@ def display_phishing():
         st.metric("Risk Score", score)
 
 
+def display_kev():
+
+    home_button()
+
+    st.header("🚨 Known Exploited Vulnerabilities")
+
+    st.caption("Latest entries from the CISA KEV Catalog.")
+
+    st.info("Data source: CISA Known Exploited Vulnerabilities Catalog")
+
+    if st.button("🔄 Refresh KEV Data"):
+        st.rerun()
+
+    url = (
+        "https://www.cisa.gov/"
+        "sites/default/files/feeds/"
+        "known_exploited_vulnerabilities.json"
+    )
+
+    try:
+        with st.spinner("Loading KEV data..."):
+            response = requests.get(url, timeout=10)
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            vulnerabilities = data["vulnerabilities"]
+
+            search_term = st.text_input("Search vendor, product or CVE")
+
+            vendor_filter = st.selectbox(
+                "Popular Vendors",
+                ["All", "Microsoft", "Cisco", "Fortinet", "VMware", "Apache", "Google"],
+            )
+
+        max_results = st.slider(
+            "Results",
+            min_value=5,
+            max_value=50,
+            value=10,
+        )
+
+        if search_term:
+            vulnerabilities = [
+                vuln
+                for vuln in vulnerabilities
+                if search_term.lower()
+                in (
+                    f"{vuln['cveID']} {vuln['vendorProject']} {vuln['product']}"
+                ).lower()
+            ]
+
+        if vendor_filter != "All":
+            vulnerabilities = [
+                vuln
+                for vuln in vulnerabilities
+                if vuln["vendorProject"].lower() == vendor_filter.lower()
+            ]
+
+        vulnerabilities = sorted(
+            vulnerabilities,
+            key=lambda x: x["dateAdded"],
+            reverse=True,
+        )
+
+        filtered_count = len(vulnerabilities)
+        vulnerabilities = vulnerabilities[:max_results]
+        st.info(f"Showing {len(vulnerabilities)} of {filtered_count} vulnerabilities")
+
+        for vuln in vulnerabilities:
+            cve_url = f"https://nvd.nist.gov/vuln/detail/{vuln['cveID']}"
+            with st.container(border=True):
+                st.write(f"### {vuln['cveID']}")
+                st.write(f"**Vendor:** {vuln['vendorProject']}")
+                st.write(f"**Product:** {vuln['product']}")
+                st.write(f"**Date Added:** {vuln['dateAdded']}")
+                st.caption(vuln["shortDescription"])
+                st.link_button(
+                    "View CVE Details",
+                    cve_url,
+                )
+                description = vuln["shortDescription"].lower()
+                if "remote code execution" in description:
+                    st.error("Remote Code Execution")
+                elif "privilege" in description:
+                    st.warning("Privilege Escalation")
+                elif "denial of service" in description:
+                    st.info("Denial of Service")
+    except Exception as e:
+        st.error(f"Unable to load KEV data: {e}")
+
+
 page = st.sidebar.selectbox(
     "Choose a section",
     [
@@ -298,6 +392,7 @@ page = st.sidebar.selectbox(
         "📂 Log Analyzer",
         "🌐 URL Checker",
         "📧 Phishing Detector",
+        "🚨 KEV Catalog",
     ],
     index=[
         "🏠 Home",
@@ -307,6 +402,7 @@ page = st.sidebar.selectbox(
         "📂 Log Analyzer",
         "🌐 URL Checker",
         "📧 Phishing Detector",
+        "🚨 KEV Catalog",
     ].index(st.session_state.page),
 )
 st.session_state.page = page
@@ -324,3 +420,5 @@ elif page == "📧 Phishing Detector":
     display_phishing()
 elif page == "🔐 Password Generator":
     display_generator()
+elif page == "🚨 KEV Catalog":
+    display_kev()
