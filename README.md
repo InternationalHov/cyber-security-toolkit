@@ -1,20 +1,35 @@
+# 🔐 Cyber Security Toolkit v1.4
 
-🔐 Cyber Security Toolkit v1.4
 A Streamlit-based Cyber Security Toolkit that provides a collection of security-focused utilities for password analysis, password generation, hashing, log analysis, URL inspection, threat intelligence, and security awareness training.
+
 This project was built to strengthen Python programming skills while applying practical cybersecurity concepts in a user-friendly web application.
-📸 Screenshots
-Home Dashboard
-A potentially unsafe link has been removed
-Password Generator
-A potentially unsafe link has been removed
-Phishing Detector
-A potentially unsafe link has been removed
-KEV Catalog
-A potentially unsafe link has been removed
-Security Awareness Quiz
-A potentially unsafe link has been removed
-🚀 Features
-🔑 Password Strength Checker
+
+## 📸 Screenshots
+
+### Home Dashboard
+
+*A potentially unsafe link has been removed*
+
+### Password Generator
+
+*A potentially unsafe link has been removed*
+
+### Phishing Detector
+
+*A potentially unsafe link has been removed*
+
+### KEV Catalog
+
+*A potentially unsafe link has been removed*
+
+### Security Awareness Quiz
+
+*A potentially unsafe link has been removed*
+
+## 🚀 Features
+
+### 🔑 Password Strength Checker
+
 Analyse passwords against common security criteria:
 
 - Minimum length
@@ -22,31 +37,44 @@ Analyse passwords against common security criteria:
 - Lowercase letters
 - Numbers
 - Special characters
+
 Provides a strength rating and detailed checklist.
-🔐 Password Generator
-Generate secure passwords using Python's secrets module.
+
+### 🔐 Password Generator
+
+Generate secure passwords using Python's `secrets` module.
+
 Features:
 
 - Adjustable password length
 - Optional numbers
 - Optional special characters
 - Cryptographically secure randomness
-#️⃣ Hash Generator
+
+### #️⃣ Hash Generator
+
 Generate hashes for text and uploaded files.
+
 Supported algorithms:
 
 - MD5
 - SHA1
 - SHA256
+
 Displays file information and generated hash values.
-📂 Log Analyzer
+
+### 📂 Log Analyzer
+
 Upload and analyse log files.
+
 Provides:
 
 - Failed login count
 - Successful login count
 - Most active IP address
-🌐 URL Checker
+
+### 🌐 URL Checker
+
 Inspect URLs for potential security concerns:
 
 - HTTPS validation
@@ -54,7 +82,9 @@ Inspect URLs for potential security concerns:
 - Unusual URL length
 - @ symbol detection
 - URL path analysis
-📧 Phishing Detector
+
+### 📧 Phishing Detector
+
 Analyse email messages and identify common phishing indicators:
 
 - Suspicious keywords
@@ -62,8 +92,11 @@ Analyse email messages and identify common phishing indicators:
 - Suspicious domains
 - Basic sender impersonation checks
 - Risk scoring
-🚨 Known Exploited Vulnerabilities (KEV) Catalog
+
+### 🚨 Known Exploited Vulnerabilities (KEV) Catalog
+
 View threat intelligence from the CISA Known Exploited Vulnerabilities Catalog.
+
 Features:
 
 - Live vulnerability feed
@@ -72,15 +105,19 @@ Features:
 - CVE detail links
 - Threat-type identification
 - Cached API responses for performance
-🎓 Security Awareness Quiz
+
+### 🎓 Security Awareness Quiz
+
 Test your cybersecurity knowledge through an interactive quiz.
+
 Features:
 
 - Multiple-choice questions
 - Automatic scoring
 - Feedback based on performance
 - Review of correct answers
-🛠 Technologies Used
+
+## 🛠 Technologies Used
 
 - Python
 - Streamlit
@@ -89,16 +126,35 @@ Features:
 - secrets
 - re (Regular Expressions)
 - urllib.parse
-📦 Installation
+
+## 📦 Installation
+
 Clone the repository:
+
+```bash
 git clone https://github.com/yourusername/cyber-security-toolkit.git
+```
+
 Move into the project directory:
+
+```bash
 cd cyber-security-toolkit
+```
+
 Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
 Run the application:
+
+```bash
 streamlit run app.py
-🎯 Learning Objectives
+```
+
+## 🎯 Learning Objectives
+
 This project was created to develop skills in:
 
 - Python programming
@@ -111,7 +167,9 @@ This project was created to develop skills in:
 - File handling
 - Data analysis
 - Security best practices
-🔮 Future Enhancements
+
+## 🔮 Future Enhancements
+
 Potential future features:
 
 - Security news feed
@@ -120,7 +178,11 @@ Potential future features:
 - File integrity verification
 - Additional threat intelligence sources
 - Security reporting dashboard
-📄 Disclaimer
+
+## 📄 Disclaimer
+
 This toolkit is intended for educational and learning purposes and should not be considered a replacement for professional security tools or security audits.
-👨‍💻 Author
+
+## 👨‍💻 Author
+
 Built by Craig as part of a Python and Cyber Security learning journey.
