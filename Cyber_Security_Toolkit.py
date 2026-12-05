@@ -7,9 +7,11 @@ from urllib.parse import urlparse
 import requests
 import streamlit as st
 
+st.write(st.session_state.page)
+
 if "page" not in st.session_state:
     st.session_state.page = "🏠 Home"
-st.set_page_config(page_title="Cyber Security Toolkit v1.3", page_icon="🔐")
+st.set_page_config(page_title="Cyber Security Toolkit v1.4", page_icon="🔐")
 TOOLS = {
     "🔑 Password Strength Checker": "Analyse password strength.",
     "🔐 Password Generator": "Generate secure passwords.",
@@ -18,11 +20,56 @@ TOOLS = {
     "🌐 URL Checker": "Inspect URLs for suspicious indicators.",
     "📧 Phishing Detector": "Analyse messages for phishing risks.",
     "🚨 KEV Catalog": "View known exploited vulnerabilities.",
+    "🎓 Security Awareness Quiz": "Test your cybersecurity knowledge.",
 }
+
+KEV_URL = (
+    "https://www.cisa.gov/"
+    "sites/default/files/feeds/"
+    "known_exploited_vulnerabilities.json"
+)
+
+
+@st.cache_data(ttl=3600)
+def get_kev_data():
+    response = requests.get(KEV_URL, timeout=10)
+    response.raise_for_status()
+    return response.json()
+
+
+def display_vulnerability(vuln):
+    cve_url = f"https://nvd.nist.gov/vuln/detail/{vuln['cveID']}"
+    with st.container(border=True):
+        st.write(f"### {vuln['cveID']}")
+        st.write(f"**Vendor:** {vuln['vendorProject']}")
+        st.write(f"**Product:** {vuln['product']}")
+        st.write(f"**Date Added:** {vuln['dateAdded']}")
+        st.caption(vuln["shortDescription"])
+        display_severity(vuln["shortDescription"])
+        st.link_button(
+            "View CVE Details",
+            cve_url,
+        )
+
+
+def display_severity(description):
+    description = description.lower()
+    if "remote code execution" in description:
+        st.error("Remote Code Execution")
+    elif "privilege" in description:
+        st.warning("Privilege Escalation")
+    elif "denial of service" in description:
+        st.info("Denial of Service")
+
+
+def page_header(title, description):
+    home_button()
+    st.header(title)
+    st.caption(description)
 
 
 def home_button():
-    if st.button("🏠 Return to Home"):
+    if st.button("🏠 Return to Home", key="home_button"):
         st.session_state.page = "🏠 Home"
         st.rerun()
     st.divider()
@@ -37,7 +84,7 @@ def display_home():
     with col1, st.container(border=True):
         st.metric("Security Tools", len(TOOLS))
     with col2, st.container(border=True):
-        st.metric("Version", "1.3")
+        st.metric("Version", "1.4")
     with col3, st.container(border=True):
         st.metric("Status", "Online")
     st.divider()
@@ -54,15 +101,11 @@ def display_home():
                 st.rerun()
     st.divider()
     st.success("✅ Toolkit ready for use")
-    st.caption("Cyber Security Toolkit v1.3 | Built with Python and Streamlit")
+    st.caption("Cyber Security Toolkit v1.4 | Built with Python and Streamlit")
 
 
 def display_password():
-    home_button()
-
-    st.header("🔑 Password Strength Checker")
-
-    st.caption("Check the strength of your passwords.")
+    page_header("🔑 Password Strength Checker", "Check the strength of your passwords.")
     password = st.text_input("Enter a password", type="password")
     if password:
         has_length = len(password) >= 8
@@ -88,11 +131,7 @@ def display_password():
 
 def display_generator():
 
-    home_button()
-
-    st.header("🔐 Password Generator")
-
-    st.caption("Generate a strong password.")
+    page_header("🔐 Password Generator", "Generate a strong password.")
     length = st.slider("Password Length", min_value=8, max_value=32, value=16)
     include_numbers = st.checkbox("Include Numbers", value=True)
     include_symbols = st.checkbox("Include Special Characters", value=True)
@@ -110,7 +149,7 @@ def display_generator():
     while len(password_chars) < length:
         password_chars.append(secrets.choice(characters))
         secrets.SystemRandom().shuffle(password_chars)
-    if st.button("Generate Password"):
+    if st.button("Generate Password", key="generate_password"):
         password = "".join(password_chars)
         with st.container(border=True):
             st.success("Password Generated")
@@ -120,10 +159,7 @@ def display_generator():
 
 def display_hash():
 
-    home_button()
-
-    st.header("#️⃣ Hash Generator")
-    st.caption("Generate a hash of text or a file.")
+    page_header("#️⃣ Hash Generator", "Generate a hash of text or a file.")
 
     st.subheader("Text Hashing")
 
@@ -157,10 +193,7 @@ def display_hash():
 
 def display_log():
 
-    home_button()
-
-    st.header("📂 Log Analyzer")
-    st.caption("Analyze log files.")
+    page_header("📂 Log Analyzer", "Analyze log files.")
     uploaded_file = st.file_uploader("Upload log file")
     if uploaded_file:
         log_data = uploaded_file.read().decode("utf-8")
@@ -194,11 +227,7 @@ def display_log():
 
 def display_url():
 
-    home_button()
-
-    st.header("🌐 URL Checker")
-
-    st.caption("Inspect URLs for suspicious indicators.")
+    page_header("🌐 URL Checker", "Inspect URLs for suspicious indicators.")
     url = st.text_input("Enter URL")
     if url:
         parsed = urlparse(url)
@@ -229,11 +258,8 @@ def display_url():
 
 def display_phishing():
 
-    home_button()
+    page_header("📧 Phishing Detector", "Analyze messages for phishing risks.")
 
-    st.header("📧 Phishing Detector")
-
-    st.caption("Analyse messages for phishing risks.")
     email_text = st.text_area("Paste an email or message")
     if email_text:
         score = 0
@@ -291,30 +317,19 @@ def display_phishing():
 
 def display_kev():
 
-    home_button()
-
-    st.header("🚨 Known Exploited Vulnerabilities")
-
-    st.caption("Latest entries from the CISA KEV Catalog.")
+    page_header(
+        "🚨 Known Exploited Vulnerabilities",
+        "Latest entries from the CISA KEV Catalog.",
+    )
 
     st.info("Data source: CISA Known Exploited Vulnerabilities Catalog")
 
-    if st.button("🔄 Refresh KEV Data"):
+    if st.button("🔄 Refresh KEV Data", key="refresh_kev"):
         st.rerun()
-
-    url = (
-        "https://www.cisa.gov/"
-        "sites/default/files/feeds/"
-        "known_exploited_vulnerabilities.json"
-    )
 
     try:
         with st.spinner("Loading KEV data..."):
-            response = requests.get(url, timeout=10)
-
-            response.raise_for_status()
-
-            data = response.json()
+            data = get_kev_data()
 
             vulnerabilities = data["vulnerabilities"]
 
@@ -360,26 +375,84 @@ def display_kev():
         st.info(f"Showing {len(vulnerabilities)} of {filtered_count} vulnerabilities")
 
         for vuln in vulnerabilities:
-            cve_url = f"https://nvd.nist.gov/vuln/detail/{vuln['cveID']}"
-            with st.container(border=True):
-                st.write(f"### {vuln['cveID']}")
-                st.write(f"**Vendor:** {vuln['vendorProject']}")
-                st.write(f"**Product:** {vuln['product']}")
-                st.write(f"**Date Added:** {vuln['dateAdded']}")
-                st.caption(vuln["shortDescription"])
-                st.link_button(
-                    "View CVE Details",
-                    cve_url,
-                )
-                description = vuln["shortDescription"].lower()
-                if "remote code execution" in description:
-                    st.error("Remote Code Execution")
-                elif "privilege" in description:
-                    st.warning("Privilege Escalation")
-                elif "denial of service" in description:
-                    st.info("Denial of Service")
+            display_vulnerability(vuln)
+
     except Exception as e:
         st.error(f"Unable to load KEV data: {e}")
+
+
+def display_quiz():
+    page_header("🎓 Security Awareness Quiz", "Test your cybersecurity knowledge.")
+    questions = [
+        {
+            "question": "Which password is the strongest?",
+            "options": ["password123", "Summer2026", "T8#kP!2vX$qL", "qwerty"],
+            "answer": "T8#kP!2vX$qL",
+        },
+        {
+            "question": "What should you do if you receive a suspicious email?",
+            "options": [
+                "Open the attachment",
+                "Click the link",
+                "Report and delete it",
+                "Reply to the sender",
+            ],
+            "answer": "Report and delete it",
+        },
+        {
+            "question": "What does HTTPS provide?",
+            "options": [
+                "Encryption",
+                "Faster internet",
+                "Free websites",
+                "Anonymous browsing",
+            ],
+            "answer": "Encryption",
+        },
+        {
+            "question": "Which is a common phishing sign?",
+            "options": [
+                "Personalised greeting",
+                "Urgent requests for action",
+                "Company branding",
+                "Grammar checked text",
+            ],
+            "answer": "Urgent requests for action",
+        },
+        {
+            "question": "What should you do with software updates?",
+            "options": [
+                "Ignore them",
+                "Install them promptly",
+                "Disable them",
+                "Only update once a year",
+            ],
+            "answer": "Install them promptly",
+        },
+    ]
+    answers = []
+    for i, q in enumerate(questions):
+        st.subheader(f"Question {i + 1}")
+        answers.append(st.radio(q["question"], q["options"], key=f"quiz{i}"))
+    if st.button("Submit Quiz", key="security_quiz_submit"):
+        score = 0
+        for i, q in enumerate(questions):
+            if answers[i] == q["answer"]:
+                score += 1
+        st.divider()
+        st.metric("Score", f"{score}/{len(questions)}")
+        if score == len(questions):
+            st.success("Excellent! You got all answers correct.")
+        elif score >= 3:
+            st.warning("Good job! You have a solid understanding of cybersecurity.")
+        else:
+            st.error(
+                "Keep learning! Review the questions and try again to improve your cybersecurity knowledge."
+            )
+        with st.expander("View Correct Answers"):
+            for q in questions:
+                st.write(f"✅ {q['question']}")
+                st.caption(f"Correct Answer: {q['answer']}")
 
 
 page = st.sidebar.selectbox(
@@ -393,6 +466,7 @@ page = st.sidebar.selectbox(
         "🌐 URL Checker",
         "📧 Phishing Detector",
         "🚨 KEV Catalog",
+        "🎓 Security Awareness Quiz",
     ],
     index=[
         "🏠 Home",
@@ -403,22 +477,20 @@ page = st.sidebar.selectbox(
         "🌐 URL Checker",
         "📧 Phishing Detector",
         "🚨 KEV Catalog",
+        "🎓 Security Awareness Quiz",
     ].index(st.session_state.page),
 )
 st.session_state.page = page
-if page == "🏠 Home":
-    display_home()
-elif page == "🔑 Password Strength Checker":
-    display_password()
-elif page == "#️⃣ Hash Generator":
-    display_hash()
-elif page == "📂 Log Analyzer":
-    display_log()
-elif page == "🌐 URL Checker":
-    display_url()
-elif page == "📧 Phishing Detector":
-    display_phishing()
-elif page == "🔐 Password Generator":
-    display_generator()
-elif page == "🚨 KEV Catalog":
-    display_kev()
+PAGES = {
+    "🏠 Home": display_home,
+    "🔑 Password Strength Checker": display_password,
+    "🔐 Password Generator": display_generator,
+    "#️⃣ Hash Generator": display_hash,
+    "📂 Log Analyzer": display_log,
+    "🌐 URL Checker": display_url,
+    "📧 Phishing Detector": display_phishing,
+    "🚨 KEV Catalog": display_kev,
+    "🎓 Security Awareness Quiz": display_quiz,
+}
+
+PAGES[page]()
