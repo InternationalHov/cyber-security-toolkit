@@ -20,11 +20,11 @@ This project was built to strengthen Python programming skills while applying pr
 
 ### KEV Catalog
 
-![KEV Catalog](assets/kev-catalog.png)
+![KEV Catalog](assets/Known-Exploited-Vulnerabilities.png)
 
 ### Security Awareness Quiz
 
-![Security Awareness Quiz](assets/security-awareness-quiz.png)
+![Security Awareness Quiz](assets/Security-Awareness-Quiz.png)
 
 ## 🚀 Features
 
