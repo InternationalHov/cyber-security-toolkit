@@ -8,23 +8,23 @@ This project was built to strengthen Python programming skills while applying pr
 
 ### Home Dashboard
 
-*A potentially unsafe link has been removed*
+![Home Dashboard](assets/home.png)
 
 ### Password Generator
 
-*A potentially unsafe link has been removed*
+![Password Generator](assets/password-generator.png)
 
 ### Phishing Detector
 
-*A potentially unsafe link has been removed*
+![Phishing Detector](assets/phishing-detector.png)
 
 ### KEV Catalog
 
-*A potentially unsafe link has been removed*
+![KEV Catalog](assets/kev-catalog.png)
 
 ### Security Awareness Quiz
 
-*A potentially unsafe link has been removed*
+![Security Awareness Quiz](assets/security-awareness-quiz.png)
 
 ## 🚀 Features
 
